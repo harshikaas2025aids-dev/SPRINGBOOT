@@ -1,18 +1,18 @@
 # PulseWorks Security Audit
 
-## Initial finding
+## Finding
 
-The initial `npm audit` reported Zod below 4.6.6 as a **high-severity** vulnerability.
+`npm audit` reports a **moderate** vulnerability in `glob` (installed version `7.2.3`), a transitive development dependency of Jest 29.7.0.
 
-- Package: `zod`
-- Severity: High
-- Advisory: Oversized constrained collections can exhaust process memory (CWE-770).
-- Impact: An unauthenticated API request could trigger excessive memory use and potentially cause denial of service.
+- Advisory: GHSA-c6wh-w8c3-cv3g
+- Impact: An absolute `ignore` pattern may be bypassed when the configured root or current working directory contains braces. This affects test tooling; `npm audit --omit=dev` reports zero vulnerabilities.
 
-## Fix
+## Remediation attempt
 
-Ran `npm audit fix`, then upgraded Zod to the fixed 4.6.7 release. The validation middleware was updated to support Zod 4's `error.issues` field.
+Ran `npm audit fix`. It made no dependency changes because the available suggested resolution requires `npm audit fix --force`, which would downgrade Jest to 25. Kept Jest 29 to avoid that breaking change; the `glob` advisory remains unresolved.
 
 ## Verification
 
-PulseWorks Jest and Supertest testing passes 9 API tests. The fixed Zod and Nodemon findings are removed from the final audit. Remaining moderate findings are in Jest and test-tooling dependencies; `npm audit fix` applies no further non-breaking resolution.
+- `npm audit`: 18 moderate findings in the Jest-related dependency tree, including `glob`.
+- `npm audit --omit=dev`: zero vulnerabilities.
+- `npm run test:jest`: 1 suite passed, 9 tests passed.
